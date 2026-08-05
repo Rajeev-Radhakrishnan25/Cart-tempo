@@ -64,6 +64,27 @@ const userSchema = new mongoose.Schema(
       }
     ],
 
+    campusLocation: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
+    notificationPreferences: {
+      newInquiryAlerts: {
+        type: Boolean,
+        default: true
+      },
+      savedListingPriceUpdates: {
+        type: Boolean,
+        default: true
+      },
+      listingStatusUpdates: {
+        type: Boolean,
+        default: true
+      }
+    },
+
     isActive: {
       type: Boolean,
       default: true
@@ -100,4 +121,7 @@ userSchema.methods.createEmailVerificationToken = function () {
   return rawToken;
 };
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model("User", userSchema);
+User.passwordRule = passwordRule;
+
+module.exports = User;

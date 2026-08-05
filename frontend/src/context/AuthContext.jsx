@@ -75,21 +75,6 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  // Re-fetch the latest user record from the server
-  async function refreshUser() {
-    try {
-      const response = await api.get("/auth/me");
-      setUser(response.data.user || response.data);
-    } catch (error) {
-      console.error("Failed to refresh user:", error);
-    }
-  }
-
-  // Merge partial fields into the local user state without a round trip
-  function updateUser(partialUser) {
-    setUser((prev) => (prev ? { ...prev, ...partialUser } : partialUser));
-  }
-
   return (
     <AuthContext.Provider
       value={{

@@ -38,11 +38,11 @@ app.get("/api-docs.json", (req, res) => {
 });
 
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/listings", require("./routes/listingRoutes"));
 app.use("/api/inquiries", require("./routes/inquiryRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/uploads", require("./routes/uploadRoutes"));
-app.use("/api/ai", require("./routes/aiRoutes"));
 
 app.use((req, res) => {
   res.status(404).json({

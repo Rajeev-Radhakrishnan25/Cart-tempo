@@ -25,6 +25,9 @@ const notificationItems = [
   },
 ];
 
+const passwordRule =
+  /^(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
+
 function roleLabel(role) {
   if (!role) return "Student";
   return role.charAt(0).toUpperCase() + role.slice(1);
@@ -48,12 +51,27 @@ export default function Profile() {
       user?.notificationPreferences?.listingStatusUpdates ?? true,
   });
 
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmNewPassword: "",
+  });
+
   const [saving, setSaving] = useState(false);
 
   function handleFieldChange(event) {
     const { name, value } = event.target;
 
     setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  }
+
+  function handlePasswordFieldChange(event) {
+    const { name, value } = event.target;
+
+    setPasswordForm((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -81,6 +99,34 @@ export default function Profile() {
       return;
     }
 
+    const isChangingPassword =
+      passwordForm.currentPassword ||
+      passwordForm.newPassword ||
+      passwordForm.confirmNewPassword;
+
+    if (isChangingPassword) {
+      if (
+        !passwordForm.currentPassword ||
+        !passwordForm.newPassword ||
+        !passwordForm.confirmNewPassword
+      ) {
+        toast.error("Fill in all three password fields to change your password.");
+        return;
+      }
+
+      if (passwordForm.newPassword !== passwordForm.confirmNewPassword) {
+        toast.error("New password and confirmation do not match.");
+        return;
+      }
+
+      if (!passwordRule.test(passwordForm.newPassword)) {
+        toast.error(
+          "New password must be at least 8 characters and include a number and a symbol."
+        );
+        return;
+      }
+    }
+
     try {
       setSaving(true);
 
@@ -91,6 +137,20 @@ export default function Profile() {
       });
 
       updateUser(response.data);
+
+      if (isChangingPassword) {
+        await api.put(`/users/${userId}/password`, {
+          currentPassword: passwordForm.currentPassword,
+          newPassword: passwordForm.newPassword,
+        });
+
+        setPasswordForm({
+          currentPassword: "",
+          newPassword: "",
+          confirmNewPassword: "",
+        });
+      }
+
       toast.success("Profile updated successfully.");
     } catch (error) {
       console.error("Update profile error:", error);
@@ -197,34 +257,38 @@ export default function Profile() {
           <section className="profile-card">
             <h2 className="profile-card-title">Account Security</h2>
             <p className="profile-field-label">Change password</p>
-            <p className="profile-card-subtitle">
-              Password changes aren't connected yet — this needs a secure
-              password-update endpoint on the backend before it can be
-              enabled here.
-            </p>
 
             <input
               className="standalone-input"
               type="password"
+              name="currentPassword"
               placeholder="Current password"
               autoComplete="current-password"
-              disabled
+              value={passwordForm.currentPassword}
+              onChange={handlePasswordFieldChange}
             />
 
             <input
               className="standalone-input"
               type="password"
+              name="newPassword"
               placeholder="New password"
               autoComplete="new-password"
-              disabled
+              value={passwordForm.newPassword}
+              onChange={handlePasswordFieldChange}
             />
+            <small className="field-hint">
+              At least 8 characters, with a number and a symbol.
+            </small>
 
             <input
               className="standalone-input"
               type="password"
+              name="confirmNewPassword"
               placeholder="Confirm new password"
               autoComplete="new-password"
-              disabled
+              value={passwordForm.confirmNewPassword}
+              onChange={handlePasswordFieldChange}
             />
           </section>
 

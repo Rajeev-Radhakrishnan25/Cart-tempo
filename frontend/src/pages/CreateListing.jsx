@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PlusCircle, Sparkles } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
 import api from "../api/api";
@@ -35,38 +35,6 @@ export default function CreateListing() {
   });
 
   const [submitting, setSubmitting] = useState(false);
-  const [generatingDescription, setGeneratingDescription] = useState(false);
-
-  async function handleGenerateDescription() {
-    if (!formData.title.trim()) {
-      toast.error("Add a title first so the AI knows what to describe.");
-      return;
-    }
-
-    try {
-      setGeneratingDescription(true);
-
-      const response = await api.post("/ai/generate-description", {
-        title: formData.title.trim(),
-        category: formData.category,
-        condition: formData.condition,
-      });
-
-      setFormData((prev) => ({
-        ...prev,
-        description: response.data.description,
-      }));
-
-      toast.success("Description generated. Feel free to edit it.");
-    } catch (error) {
-      console.error("Generate description error:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to generate description."
-      );
-    } finally {
-      setGeneratingDescription(false);
-    }
-  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -160,16 +128,6 @@ export default function CreateListing() {
               onChange={handleChange}
             />
           </label>
-
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={handleGenerateDescription}
-            disabled={generatingDescription}
-          >
-            <Sparkles size={16} />
-            {generatingDescription ? "Generating..." : "Generate with AI"}
-          </button>
 
           <div className="cc-form-grid">
             <label>

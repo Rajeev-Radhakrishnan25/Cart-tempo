@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 
 const Listing = require("../models/Listing");
 const User = require("../models/User");

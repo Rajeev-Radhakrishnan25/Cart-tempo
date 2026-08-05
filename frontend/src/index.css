@@ -898,6 +898,12 @@ img {
   line-height: 1.55;
 }
 
+.cc-form-card input:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
 .cc-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -1121,6 +1127,7 @@ img {
   background: #fff1f2;
 
 }
+
 /* PROFILE PAGE */
 
 .profile-page {
@@ -1246,11 +1253,6 @@ input.standalone-input {
 input.standalone-input:focus {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
   background: #ffffff;
-}
-
-input.standalone-input:disabled {
-  color: #9ca3af;
-  cursor: not-allowed;
 }
 
 .notification-list {

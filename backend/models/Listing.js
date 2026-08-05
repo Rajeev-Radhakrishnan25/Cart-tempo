@@ -27,6 +27,7 @@ const listingSchema = new mongoose.Schema(
         "textbooks",
         "electronics",
         "furniture",
+        "room-essentials",
         "clothing",
         "school supplies",
         "other"
@@ -36,7 +37,7 @@ const listingSchema = new mongoose.Schema(
     condition: {
       type: String,
       required: [true, "Condition is required"],
-      enum: ["new", "like new", "used", "fair"]
+      enum: ["new", "like new", "used", "good"]
     },
 
     imageUrls: {
