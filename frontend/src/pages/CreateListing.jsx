@@ -4,22 +4,25 @@ import { PlusCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
 import api from "../api/api";
+import { uploadListingImages } from "../api/uploadListingImages";
+import AiDescriptionAssistant from "../components/AiDescriptionAssistant";
+import ListingImageUploader from "../components/ListingImageUploader";
 import Navbar from "../components/Navbar";
 
 const categories = [
   { label: "Textbooks", value: "textbooks" },
   { label: "Electronics", value: "electronics" },
   { label: "Furniture", value: "furniture" },
-  { label: "Room Essentials", value: "room-essentials" },
   { label: "Clothing", value: "clothing" },
   { label: "School Supplies", value: "school supplies" },
+  { label: "Other", value: "other" },
 ];
 
 const conditions = [
   { label: "New", value: "new" },
   { label: "Like New", value: "like new" },
   { label: "Used", value: "used" },
-  { label: "Good", value: "good" },
+  { label: "Fair", value: "fair" },
 ];
 
 export default function CreateListing() {
@@ -28,21 +31,27 @@ export default function CreateListing() {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
+    notes: "",
     price: "",
     category: "textbooks",
     condition: "used",
-    imageUrl: "",
   });
+  const [imageFiles, setImageFiles] = useState([]);
+  const [submitStage, setSubmitStage] = useState("");
 
-  const [submitting, setSubmitting] = useState(false);
+  const submitting = Boolean(submitStage);
 
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setFormData((prev) => ({
-      ...prev,
+    setFormData((previous) => ({
+      ...previous,
       [name]: value,
     }));
+  }
+
+  function setGeneratedDescription(description) {
+    setFormData((previous) => ({ ...previous, description }));
   }
 
   async function handleSubmit(event) {
@@ -54,7 +63,7 @@ export default function CreateListing() {
     }
 
     if (!formData.description.trim()) {
-      toast.error("Description is required.");
+      toast.error("Description is required. Write one or generate an AI draft.");
       return;
     }
 
@@ -64,11 +73,14 @@ export default function CreateListing() {
     }
 
     try {
-      setSubmitting(true);
+      let imageUrls = [];
 
-      const imageUrls = formData.imageUrl.trim()
-        ? [formData.imageUrl.trim()]
-        : [];
+      if (imageFiles.length) {
+        setSubmitStage("Uploading images...");
+        imageUrls = await uploadListingImages(imageFiles);
+      }
+
+      setSubmitStage("Creating listing...");
 
       const response = await api.post("/listings", {
         title: formData.title.trim(),
@@ -88,10 +100,11 @@ export default function CreateListing() {
       toast.error(
         error.response?.data?.message ||
           error.response?.data?.error ||
+          error.message ||
           "Failed to create listing."
       );
     } finally {
-      setSubmitting(false);
+      setSubmitStage("");
     }
   }
 
@@ -112,20 +125,10 @@ export default function CreateListing() {
             <input
               type="text"
               name="title"
-              placeholder="Used Psychology Textbook"
+              placeholder="Used Calculus Textbook"
               value={formData.title}
               onChange={handleChange}
-            />
-          </label>
-
-          <label>
-            Description
-            <textarea
-              name="description"
-              rows="5"
-              placeholder="Describe the item condition, pickup location, and important details."
-              value={formData.description}
-              onChange={handleChange}
+              disabled={submitting}
             />
           </label>
 
@@ -136,9 +139,11 @@ export default function CreateListing() {
                 type="number"
                 name="price"
                 min="1"
-                placeholder="45"
+                step="0.01"
+                placeholder="35"
                 value={formData.price}
                 onChange={handleChange}
+                disabled={submitting}
               />
             </label>
 
@@ -148,6 +153,7 @@ export default function CreateListing() {
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
+                disabled={submitting}
               >
                 {categories.map((category) => (
                   <option key={category.value} value={category.value}>
@@ -163,6 +169,7 @@ export default function CreateListing() {
                 name="condition"
                 value={formData.condition}
                 onChange={handleChange}
+                disabled={submitting}
               >
                 {conditions.map((condition) => (
                   <option key={condition.value} value={condition.value}>
@@ -173,20 +180,41 @@ export default function CreateListing() {
             </label>
           </div>
 
+          <AiDescriptionAssistant
+            title={formData.title}
+            category={formData.category}
+            condition={formData.condition}
+            price={formData.price}
+            notes={formData.notes}
+            onNotesChange={handleChange}
+            onDescriptionGenerated={setGeneratedDescription}
+          />
+
           <label>
-            Image URL Optional
-            <input
-              type="url"
-              name="imageUrl"
-              placeholder="https://example.com/item-image.jpg"
-              value={formData.imageUrl}
+            Product Description
+            <textarea
+              name="description"
+              rows="6"
+              placeholder="Write your description here, or use the AI generator above."
+              value={formData.description}
               onChange={handleChange}
+              disabled={submitting}
             />
           </label>
 
-          <button className="primary-button full" type="submit" disabled={submitting}>
+          <ListingImageUploader
+            files={imageFiles}
+            onFilesChange={setImageFiles}
+            disabled={submitting}
+          />
+
+          <button
+            className="primary-button full"
+            type="submit"
+            disabled={submitting}
+          >
             <PlusCircle size={18} />
-            {submitting ? "Creating..." : "Create Listing"}
+            {submitStage || "Create Listing"}
           </button>
         </form>
       </main>

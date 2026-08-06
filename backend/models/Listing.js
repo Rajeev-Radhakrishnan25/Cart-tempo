@@ -27,7 +27,6 @@ const listingSchema = new mongoose.Schema(
         "textbooks",
         "electronics",
         "furniture",
-        "room-essentials",
         "clothing",
         "school supplies",
         "other"
@@ -37,7 +36,7 @@ const listingSchema = new mongoose.Schema(
     condition: {
       type: String,
       required: [true, "Condition is required"],
-      enum: ["new", "like new", "used", "good"]
+      enum: ["new", "like new", "used", "fair"]
     },
 
     imageUrls: {
@@ -66,5 +65,11 @@ const listingSchema = new mongoose.Schema(
     timestamps: true
   }
 );
+
+// Server optimization 2: indexes match the browse, filter, sort, and
+// seller-dashboard queries used by the application.
+listingSchema.index({ status: 1, createdAt: -1 });
+listingSchema.index({ status: 1, category: 1, condition: 1, price: 1 });
+listingSchema.index({ seller: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Listing", listingSchema);

@@ -64,30 +64,17 @@ const userSchema = new mongoose.Schema(
       }
     ],
 
-    campusLocation: {
-      type: String,
-      trim: true,
-      default: ""
-    },
-
-    notificationPreferences: {
-      newInquiryAlerts: {
-        type: Boolean,
-        default: true
-      },
-      savedListingPriceUpdates: {
-        type: Boolean,
-        default: true
-      },
-      listingStatusUpdates: {
-        type: Boolean,
-        default: true
-      }
-    },
-
     isActive: {
       type: Boolean,
       default: true
+    },
+
+    // Included in every JWT. Incrementing it invalidates previously issued
+    // tokens after logout or a password reset.
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0
     }
   },
   {
@@ -121,7 +108,4 @@ userSchema.methods.createEmailVerificationToken = function () {
   return rawToken;
 };
 
-const User = mongoose.model("User", userSchema);
-User.passwordRule = passwordRule;
-
-module.exports = User;
+module.exports = mongoose.model("User", userSchema);
